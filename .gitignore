@@ -22,6 +22,12 @@ htmlcov/
 bench/results/*
 !bench/results/.gitkeep
 
+# Generated figures (regenerated from data by analysis/ scripts)
+figures/
+
+# pytest --basetemp directories used on Windows
+.pytest-*/
+
 # Local tooling (kept out of the repo)
 CLAUDE/
 CLAUDE.md
