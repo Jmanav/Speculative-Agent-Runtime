@@ -41,10 +41,15 @@ exec python -m vllm.entrypoints.openai.api_server \
     --dtype auto \
     --seed 42 \
     --trust-remote-code \
+    --enable-prompt-tokens-details \
+    --generation-config vllm \
     $OTEL_FLAGS
 # Notes:
 # - --dtype auto: vLLM picks fp16 or bf16 based on GPU capability
 # - --seed 42: fixed seed for reproducibility (greedy decoding)
 # - --trust-remote-code: some models need custom code from HuggingFace
-# - Prefix caching is ON by default in vLLM (verify on pinned version)
-# - --enable-prompt-tokens-details: TODO verify if this flag exists on pinned version
+# - Prefix caching is ON by default (verified on vLLM 0.10.2, Kaggle run 1795840182088998306)
+# - --enable-prompt-tokens-details: report usage.prompt_tokens_details.cached_tokens
+#   (pending verification on 0.10.2 by the next Kaggle run)
+# - --generation-config vllm: ignore the checkpoint's generation_config.json sampling
+#   defaults, so each request fully defines decoding (pending the same verification)

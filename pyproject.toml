@@ -69,6 +69,10 @@ exclude = ["*.md"]
 # B=bugbear (common mistakes), SIM=simplify, ASYNC=async best practices
 select = ["E", "F", "W", "I", "UP", "B", "SIM", "ASYNC"]
 
+[tool.ruff.lint.isort]
+# Top-level repo packages imported as `bench.*`, `analysis.*`, `deploy.*` are first-party.
+known-first-party = ["specrt", "bench", "analysis", "deploy", "tests"]
+
 [tool.mypy]
 python_version = "3.12"
 strict = true        # catch type errors aggressively

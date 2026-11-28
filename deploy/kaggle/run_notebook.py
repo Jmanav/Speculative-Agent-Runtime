@@ -9,6 +9,7 @@ phases.md Compute plan — "Kaggle as the primary dev environment."
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import signal
@@ -19,6 +20,9 @@ import urllib.error
 import urllib.request
 from importlib.metadata import version
 from pathlib import Path
+from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 # ──────────────────────────────────────────────────────────────────
 # CONFIGURATION — edit these for your run
@@ -43,13 +47,57 @@ BASE_URL = f"http://localhost:{PORT}/v1"
 # How long to wait for vLLM to start (seconds)
 HEALTH_TIMEOUT = 300  # 5 minutes — model download can be slow
 
-# What to run: "probe" (conformance test) or "bench" (benchmark runner)
-RUN_MODE = os.environ.get("SPECRT_RUN_MODE", "probe")
+# What to run, comma-separated, in order:
+#   probe  five-prompt streaming conformance probe (step 1.2)
+#   loop   ShopDesk tasks through the serial loop (step 1.5 smoke)
+#   bench  benchmark runner (step 1.8, not implemented yet)
+RUN_MODE = os.environ.get("SPECRT_RUN_MODE", "probe,loop")
+# Loop smoke: tasks per template (6 templates) and injected-latency multiplier
+LOOP_PER_TEMPLATE = int(os.environ.get("SPECRT_LOOP_PER_TEMPLATE", "1"))
+LOOP_LATENCY_SCALE = float(os.environ.get("SPECRT_LOOP_LATENCY_SCALE", "1.0"))
 
 # Output directory
 OUTPUT_DIR = Path(os.environ.get("SPECRT_OUTPUT_DIR", "/kaggle/working/results")) / str(
     time.time_ns()
 )
+
+# ──────────────────────────────────────────────────────────────────
+# PROVENANCE — which code produced this run
+# ──────────────────────────────────────────────────────────────────
+
+
+def tree_sha256(directory: Path) -> str | None:
+    """Content hash of a source tree. CRLF is normalized to LF, so a Windows working
+    copy, a zip upload and a git checkout of the same code hash the same."""
+    if not directory.is_dir():
+        return None
+    digest = hashlib.sha256()
+    files = (p for p in directory.rglob("*") if p.is_file() and "__pycache__" not in p.parts)
+    for path in sorted(files):
+        digest.update(path.relative_to(directory).as_posix().encode())
+        digest.update(b"\0")
+        digest.update(path.read_bytes().replace(b"\r\n", b"\n"))
+        digest.update(b"\0")
+    return digest.hexdigest()
+
+
+def source_provenance(root: Path = REPO_ROOT) -> dict[str, Any]:
+    """Git SHA when the code is a git checkout, else SPECRT_GIT_SHA if set.
+
+    src_sha256 is always recorded, because uploads to Kaggle often have no .git.
+    Compare it with `tree_sha256(Path("src"))` on the machine that uploaded the code.
+    """
+    info: dict[str, Any] = {"src_sha256": tree_sha256(root / "src")}
+    try:
+        git = ["git", "-c", "safe.directory=*", "-C", str(root)]
+        sha = subprocess.check_output([*git, "rev-parse", "HEAD"], text=True).strip()
+        dirty = subprocess.check_output([*git, "status", "--porcelain"], text=True).strip()
+        info.update(git_sha=sha, git_dirty=bool(dirty), git_source="git")
+    except (OSError, subprocess.CalledProcessError):
+        env_sha = os.environ.get("SPECRT_GIT_SHA")
+        info.update(git_sha=env_sha, git_dirty=None, git_source="env" if env_sha else None)
+    return info
+
 
 # ──────────────────────────────────────────────────────────────────
 # vLLM LIFECYCLE — start, health-check, stop
@@ -97,6 +145,12 @@ def start_vllm() -> subprocess.Popen[bytes]:
         "half",
         "--seed",
         "42",
+        # Report usage.prompt_tokens_details.cached_tokens (needed by steps 1.6 and 3).
+        "--enable-prompt-tokens-details",
+        # Use vLLM's neutral sampling defaults instead of the checkpoint's
+        # generation_config.json, so each request fully defines its decoding.
+        "--generation-config",
+        "vllm",
     ]
 
     print(f"Starting vLLM: {MODEL} (parser={PARSER}, max_len={MAX_MODEL_LEN})")
@@ -116,6 +170,9 @@ def start_vllm() -> subprocess.Popen[bytes]:
         "temperature": 0,
         "seed": 42,
         "chat_template": "checkpoint default",
+        "generation_config": "vllm",
+        "source": source_provenance(),
+        "run_mode": RUN_MODE,
     }
     (OUTPUT_DIR / "env.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
     with log_file.open("w") as log_fh:
@@ -220,11 +277,7 @@ def run_probe() -> None:
     """
     import asyncio
 
-    # Add the repo root to sys.path so we can import the probe
-    repo_root = Path(__file__).resolve().parent.parent.parent
-    if str(repo_root) not in sys.path:
-        sys.path.insert(0, str(repo_root))
-
+    add_repo_to_path()
     from tests.conformance.probe_stream import run_all_probes
 
     asyncio.run(
@@ -233,6 +286,44 @@ def run_probe() -> None:
             model=MODEL,
             parser=PARSER,
             output_dir=OUTPUT_DIR / "conformance",
+        )
+    )
+
+
+def add_repo_to_path() -> None:
+    """Make `tests.*`, `bench.*` (repo root) and `specrt` (src layout) importable."""
+    for path in (REPO_ROOT, REPO_ROOT / "src"):
+        if str(path) not in sys.path:
+            sys.path.insert(0, str(path))
+
+
+def check_loop_imports() -> None:
+    """Fail before starting vLLM (and spending GPU time) if the loop cannot import."""
+    add_repo_to_path()
+    try:
+        import bench.loop_smoke  # noqa: F401
+    except ImportError as exc:
+        raise RuntimeError(
+            f"Cannot import the loop smoke ({exc}). Upload src/ and bench/ with the repo "
+            "layout intact, and install missing packages, for example: "
+            'pip install "pydantic-settings>=2.7,<3"'
+        ) from exc
+
+
+def run_loop() -> None:
+    """Run one task per ShopDesk template through the serial loop (step 1.5 smoke)."""
+    import asyncio
+
+    add_repo_to_path()
+    from bench.loop_smoke import run_smoke
+
+    asyncio.run(
+        run_smoke(
+            BASE_URL,
+            MODEL,
+            OUTPUT_DIR,
+            per_template=LOOP_PER_TEMPLATE,
+            latency_scale=LOOP_LATENCY_SCALE,
         )
     )
 
@@ -251,6 +342,12 @@ def run_bench() -> None:
 def main() -> None:
     """Full Kaggle job: start vLLM, run task, stop vLLM."""
     proc = None
+    modes = [m.strip() for m in RUN_MODE.split(",") if m.strip()]
+    unknown = sorted(set(modes) - {"probe", "loop", "bench"})
+    if unknown:
+        raise ValueError(f"Unknown run mode(s): {unknown}")
+    if "loop" in modes:
+        check_loop_imports()
 
     try:
         # 1. Start vLLM in the background
@@ -271,14 +368,12 @@ def main() -> None:
         print(f"Running: {RUN_MODE}")
         print(f"{'=' * 60}\n")
 
-        if RUN_MODE == "probe":
-            save_metrics("before")
-            run_probe()
-            save_metrics("after")
-        elif RUN_MODE == "bench":
-            run_bench()
-        else:
-            print(f"Unknown run mode: {RUN_MODE}")
+        # Metrics snapshots bracket each mode, so per-mode counter deltas stay separable.
+        for mode in modes:
+            print(f"--- {mode} ---")
+            save_metrics(f"before_{mode}")
+            {"probe": run_probe, "loop": run_loop, "bench": run_bench}[mode]()
+            save_metrics(f"after_{mode}")
 
     except KeyboardInterrupt:
         print("\nInterrupted by user.")

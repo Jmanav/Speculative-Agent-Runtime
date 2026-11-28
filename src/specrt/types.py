@@ -85,6 +85,9 @@ class ToolResult:
     # Wall-clock duration in seconds (for analysis)
     duration_s: float
 
+    # Injected mock latency in seconds (span attribute specrt.tool.injected_latency_s)
+    injected_latency_s: float = 0.0
+
     # Was this a speculative execution? (always False in Phase 1)
     speculative: bool = False
 
@@ -116,12 +119,17 @@ class TurnRecord:
     # When all tools finished and results were appended
     end_s: float = 0.0
 
-    # --- Token counts (from the model's usage response) ---
-    input_tokens: int = 0
-    output_tokens: int = 0
+    # Why the LLM stream ended ("tool_calls", "stop", "length", ...)
+    finish_reason: str = ""
 
-    # Tokens that hit the prefix cache (skipped prefill) — 0 if not reported
-    cached_tokens: int = 0
+    # --- Token counts (from the model's usage response) ---
+    # None means the server did not report the value, which is different from 0.
+    input_tokens: int | None = None
+    output_tokens: int | None = None
+
+    # Tokens that hit the prefix cache (skipped prefill). None unless vLLM runs with
+    # --enable-prompt-tokens-details.
+    cached_tokens: int | None = None
 
 
 @dataclass
