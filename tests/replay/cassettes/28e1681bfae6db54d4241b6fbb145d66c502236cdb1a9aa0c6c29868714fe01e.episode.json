@@ -1,0 +1,98 @@
+{
+ "episode_key": "28e1681bfae6db54d4241b6fbb145d66c502236cdb1a9aa0c6c29868714fe01e",
+ "run_id": "oracle",
+ "arm": "serial",
+ "workload": "shopdesk",
+ "task_id": "shopdesk-open_orders-00",
+ "repeat": 0,
+ "seed": 0,
+ "git_sha": "602003ca33e92939ecba1b22b17c2ae29b4a8e39",
+ "model": "specrt-oracle",
+ "tool_call_parser": "oracle",
+ "latency_profile": "default",
+ "latency_scale": 1.0,
+ "concurrency_level": 1,
+ "warmup": false,
+ "success": true,
+ "reasons": [],
+ "error": null,
+ "stop_reason": "final",
+ "n_turns": 4,
+ "n_tool_calls": 6,
+ "e2e_s": 4.6948705,
+ "wall_origin_ns": 1795878146415959100,
+ "turns": [
+  {
+   "index": 0,
+   "finish_reason": "tool_calls",
+   "input_tokens": 882,
+   "output_tokens": 3,
+   "cached_tokens": null,
+   "tools": [
+    [
+     "get_customer",
+     "ok"
+    ]
+   ],
+   "start_s": 0.0003701,
+   "llm_end_s": 0.007211,
+   "end_s": 0.0590456
+  },
+  {
+   "index": 1,
+   "finish_reason": "tool_calls",
+   "input_tokens": 983,
+   "output_tokens": 3,
+   "cached_tokens": null,
+   "tools": [
+    [
+     "list_orders",
+     "ok"
+    ]
+   ],
+   "start_s": 0.0590667,
+   "llm_end_s": 0.0612405,
+   "end_s": 0.2238397
+  },
+  {
+   "index": 2,
+   "finish_reason": "tool_calls",
+   "input_tokens": 1265,
+   "output_tokens": 12,
+   "cached_tokens": null,
+   "tools": [
+    [
+     "get_shipment",
+     "ok"
+    ],
+    [
+     "get_shipment",
+     "ok"
+    ],
+    [
+     "get_shipment",
+     "ok"
+    ],
+    [
+     "get_shipment",
+     "ok"
+    ]
+   ],
+   "start_s": 0.2239012,
+   "llm_end_s": 0.2273844,
+   "end_s": 4.6933701
+  },
+  {
+   "index": 3,
+   "finish_reason": "stop",
+   "input_tokens": 1674,
+   "output_tokens": 4,
+   "cached_tokens": null,
+   "tools": [],
+   "start_s": 4.6933848,
+   "llm_end_s": 4.6947248,
+   "end_s": 4.6947648
+  }
+ ],
+ "final_text": "All done. ORD-1189; out for delivery; ORD-1188; in transit; ORD-1187; delayed; ORD-1186; in transit"
+}

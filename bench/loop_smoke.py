@@ -148,7 +148,8 @@ async def run_smoke(
     reported = [t["cached_tokens"] for s in summaries for t in s["turns"]]
     print(
         f"cached_tokens reported on {sum(v is not None for v in reported)}/{len(reported)} "
-        "turns (None means --enable-prompt-tokens-details is not active)"
+        "turns (None = not reported for that turn; vLLM 0.10.2 omits it on some "
+        "cold-cache requests even with --enable-prompt-tokens-details)"
     )
     return summaries
 

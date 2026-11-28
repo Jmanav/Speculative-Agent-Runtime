@@ -1,0 +1,2027 @@
+{
+ "format": "specrt-cassette/1",
+ "episode_key": "28e1681bfae6db54d4241b6fbb145d66c502236cdb1a9aa0c6c29868714fe01e",
+ "meta": {
+  "model": "specrt-oracle",
+  "revision": null,
+  "dtype": null,
+  "gpu": null,
+  "vllm_version": null,
+  "parser": "oracle",
+  "recorded_unix_ns": 1795878146415959100,
+  "synthetic": true,
+  "workload": "shopdesk",
+  "task_id": "shopdesk-open_orders-00",
+  "data_seed": 0
+ },
+ "llm": [
+  {
+   "request": {
+    "messages": [
+     {
+      "content": "You are a customer support agent for ShopDesk, an online store. Use the tools to look up customers, orders, shipments and help-center articles, and to change shipping addresses or issue refunds. Never guess IDs, statuses, dates or amounts; look them up. Amounts are integer cents. Only change an address or issue a refund when the customer asks for it. When you have what you need, answer the customer and include the specific order IDs, statuses and dates.",
+      "role": "system"
+     },
+     {
+      "content": "Hi, this is quinn.haddad51@example.com. What's the status of all my open orders?",
+      "role": "user"
+     }
+    ],
+    "model": "specrt-oracle",
+    "seed": 42,
+    "stream": true,
+    "stream_options": {
+     "include_usage": true
+    },
+    "temperature": 0.0,
+    "tools": [
+     {
+      "function": {
+       "description": "Look up a customer by email address.",
+       "name": "get_customer",
+       "parameters": {
+        "additionalProperties": false,
+        "properties": {
+         "email": {
+          "description": "The customer's email address.",
+          "title": "Email",
+          "type": "string"
+         }
+        },
+        "required": [
+         "email"
+        ],
+        "title": "GetCustomerArgs",
+        "type": "object"
+       }
+      },
+      "type": "function"
+     },
+     {
+      "function": {
+       "description": "List a customer's orders, most recent first, with status and tracking ID.",
+       "name": "list_orders",
+       "parameters": {
+        "additionalProperties": false,
+        "properties": {
+         "customer_id": {
+          "description": "Customer ID, for example \"C001\".",
+          "title": "Customer Id",
+          "type": "string"
+         }
+        },
+        "required": [
+         "customer_id"
+        ],
+        "title": "ListOrdersArgs",
+        "type": "object"
+       }
+      },
+      "type": "function"
+     },
+     {
+      "function": {
+       "description": "Get one order's items, prices, status, shipping address and tracking ID.",
+       "name": "get_order",
+       "parameters": {
+        "additionalProperties": false,
+        "properties": {
+         "order_id": {
+          "description": "Order ID, for example \"ORD-1001\".",
+          "title": "Order Id",
+          "type": "string"
+         }
+        },
+        "required": [
+         "order_id"
+        ],
+        "title": "GetOrderArgs",
+        "type": "object"
+       }
+      },
+      "type": "function"
+     },
+     {
+      "function": {
+       "description": "Get a shipment's carrier, status, location and delivery date.",
+       "name": "get_shipment",
+       "parameters": {
+        "additionalProperties": false,
+        "properties": {
+         "tracking_id": {
+          "description": "Tracking ID from the order.",
+          "title": "Tracking Id",
+          "type": "string"
+         }
+        },
+        "required": [
+         "tracking_id"
+        ],
+        "title": "GetShipmentArgs",
+        "type": "object"
+       }
+      },
+      "type": "function"
+     },
+     {
+      "function": {
+       "description": "Search help-center articles about store policies.",
+       "name": "search_kb",
+       "parameters": {
+        "additionalProperties": false,
+        "properties": {
+         "query": {
+          "description": "Keywords to search help-center articles for.",
+          "title": "Query",
+          "type": "string"
+         }
+        },
+        "required": [
+         "query"
+        ],
+        "title": "SearchKbArgs",
+        "type": "object"
+       }
+      },
+      "type": "function"
+     },
+     {
+      "function": {
+       "description": "Change the shipping address of an order that has not shipped yet.",
+       "name": "update_address",
+       "parameters": {
+        "additionalProperties": false,
+        "properties": {
+         "address": {
+          "description": "The full new shipping address, on one line.",
+          "minLength": 1,
+          "title": "Address",
+          "type": "string"
+         },
+         "order_id": {
+          "description": "Order ID, for example \"ORD-1001\".",
+          "title": "Order Id",
+          "type": "string"
+         }
+        },
+        "required": [
+         "order_id",
+         "address"
+        ],
+        "title": "UpdateAddressArgs",
+        "type": "object"
+       }
+      },
+      "type": "function"
+     },
+     {
+      "function": {
+       "description": "Refund an amount in cents on a delivered order.",
+       "name": "issue_refund",
+       "parameters": {
+        "additionalProperties": false,
+        "properties": {
+         "amount_cents": {
+          "description": "Refund amount in integer cents.",
+          "exclusiveMinimum": 0,
+          "title": "Amount Cents",
+          "type": "integer"
+         },
+         "order_id": {
+          "description": "Order ID, for example \"ORD-1001\".",
+          "title": "Order Id",
+          "type": "string"
+         }
+        },
+        "required": [
+         "order_id",
+         "amount_cents"
+        ],
+        "title": "IssueRefundArgs",
+        "type": "object"
+       }
+      },
+      "type": "function"
+     }
+    ]
+   },
+   "chunks": [
+    {
+     "t_ns": 6063300,
+     "raw": {
+      "id": "oracle-1",
+      "choices": [
+       {
+        "delta": {
+         "content": "",
+         "role": "assistant"
+        },
+        "finish_reason": null,
+        "index": 0
+       }
+      ],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": null
+     }
+    },
+    {
+     "t_ns": 6092200,
+     "raw": {
+      "id": "oracle-1",
+      "choices": [
+       {
+        "delta": {
+         "tool_calls": [
+          {
+           "index": 0,
+           "id": "call_0",
+           "function": {
+            "arguments": "",
+            "name": "get_customer"
+           },
+           "type": "function"
+          }
+         ]
+        },
+        "finish_reason": null,
+        "index": 0
+       }
+      ],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": null
+     }
+    },
+    {
+     "t_ns": 6119300,
+     "raw": {
+      "id": "oracle-1",
+      "choices": [
+       {
+        "delta": {
+         "tool_calls": [
+          {
+           "index": 0,
+           "function": {
+            "arguments": "{\"email\": \"qu"
+           }
+          }
+         ]
+        },
+        "finish_reason": null,
+        "index": 0
+       }
+      ],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": null
+     }
+    },
+    {
+     "t_ns": 6130000,
+     "raw": {
+      "id": "oracle-1",
+      "choices": [
+       {
+        "delta": {
+         "tool_calls": [
+          {
+           "index": 0,
+           "function": {
+            "arguments": "inn.haddad51@"
+           }
+          }
+         ]
+        },
+        "finish_reason": null,
+        "index": 0
+       }
+      ],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": null
+     }
+    },
+    {
+     "t_ns": 6144200,
+     "raw": {
+      "id": "oracle-1",
+      "choices": [
+       {
+        "delta": {
+         "tool_calls": [
+          {
+           "index": 0,
+           "function": {
+            "arguments": "example.com\"}"
+           }
+          }
+         ]
+        },
+        "finish_reason": null,
+        "index": 0
+       }
+      ],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": null
+     }
+    },
+    {
+     "t_ns": 6151300,
+     "raw": {
+      "id": "oracle-1",
+      "choices": [
+       {
+        "delta": {},
+        "finish_reason": "tool_calls",
+        "index": 0
+       }
+      ],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": null
+     }
+    },
+    {
+     "t_ns": 6157800,
+     "raw": {
+      "id": "oracle-1",
+      "choices": [],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": {
+       "completion_tokens": 3,
+       "prompt_tokens": 882,
+       "total_tokens": 885
+      }
+     }
+    }
+   ]
+  },
+  {
+   "request": {
+    "messages": [
+     {
+      "content": "You are a customer support agent for ShopDesk, an online store. Use the tools to look up customers, orders, shipments and help-center articles, and to change shipping addresses or issue refunds. Never guess IDs, statuses, dates or amounts; look them up. Amounts are integer cents. Only change an address or issue a refund when the customer asks for it. When you have what you need, answer the customer and include the specific order IDs, statuses and dates.",
+      "role": "system"
+     },
+     {
+      "content": "Hi, this is quinn.haddad51@example.com. What's the status of all my open orders?",
+      "role": "user"
+     },
+     {
+      "content": null,
+      "role": "assistant",
+      "tool_calls": [
+       {
+        "function": {
+         "arguments": "{\"email\": \"quinn.haddad51@example.com\"}",
+         "name": "get_customer"
+        },
+        "id": "call_0",
+        "type": "function"
+       }
+      ]
+     },
+     {
+      "content": "{\"customer_id\": \"C051\", \"name\": \"Quinn Haddad\", \"email\": \"quinn.haddad51@example.com\", \"address\": \"1596 Lakeview Ter, Boise, ID 83702\"}",
+      "role": "tool",
+      "tool_call_id": "call_0"
+     }
+    ],
+    "model": "specrt-oracle",
+    "seed": 42,
+    "stream": true,
+    "stream_options": {
+     "include_usage": true
+    },
+    "temperature": 0.0,
+    "tools": [
+     {
+      "function": {
+       "description": "Look up a customer by email address.",
+       "name": "get_customer",
+       "parameters": {
+        "additionalProperties": false,
+        "properties": {
+         "email": {
+          "description": "The customer's email address.",
+          "title": "Email",
+          "type": "string"
+         }
+        },
+        "required": [
+         "email"
+        ],
+        "title": "GetCustomerArgs",
+        "type": "object"
+       }
+      },
+      "type": "function"
+     },
+     {
+      "function": {
+       "description": "List a customer's orders, most recent first, with status and tracking ID.",
+       "name": "list_orders",
+       "parameters": {
+        "additionalProperties": false,
+        "properties": {
+         "customer_id": {
+          "description": "Customer ID, for example \"C001\".",
+          "title": "Customer Id",
+          "type": "string"
+         }
+        },
+        "required": [
+         "customer_id"
+        ],
+        "title": "ListOrdersArgs",
+        "type": "object"
+       }
+      },
+      "type": "function"
+     },
+     {
+      "function": {
+       "description": "Get one order's items, prices, status, shipping address and tracking ID.",
+       "name": "get_order",
+       "parameters": {
+        "additionalProperties": false,
+        "properties": {
+         "order_id": {
+          "description": "Order ID, for example \"ORD-1001\".",
+          "title": "Order Id",
+          "type": "string"
+         }
+        },
+        "required": [
+         "order_id"
+        ],
+        "title": "GetOrderArgs",
+        "type": "object"
+       }
+      },
+      "type": "function"
+     },
+     {
+      "function": {
+       "description": "Get a shipment's carrier, status, location and delivery date.",
+       "name": "get_shipment",
+       "parameters": {
+        "additionalProperties": false,
+        "properties": {
+         "tracking_id": {
+          "description": "Tracking ID from the order.",
+          "title": "Tracking Id",
+          "type": "string"
+         }
+        },
+        "required": [
+         "tracking_id"
+        ],
+        "title": "GetShipmentArgs",
+        "type": "object"
+       }
+      },
+      "type": "function"
+     },
+     {
+      "function": {
+       "description": "Search help-center articles about store policies.",
+       "name": "search_kb",
+       "parameters": {
+        "additionalProperties": false,
+        "properties": {
+         "query": {
+          "description": "Keywords to search help-center articles for.",
+          "title": "Query",
+          "type": "string"
+         }
+        },
+        "required": [
+         "query"
+        ],
+        "title": "SearchKbArgs",
+        "type": "object"
+       }
+      },
+      "type": "function"
+     },
+     {
+      "function": {
+       "description": "Change the shipping address of an order that has not shipped yet.",
+       "name": "update_address",
+       "parameters": {
+        "additionalProperties": false,
+        "properties": {
+         "address": {
+          "description": "The full new shipping address, on one line.",
+          "minLength": 1,
+          "title": "Address",
+          "type": "string"
+         },
+         "order_id": {
+          "description": "Order ID, for example \"ORD-1001\".",
+          "title": "Order Id",
+          "type": "string"
+         }
+        },
+        "required": [
+         "order_id",
+         "address"
+        ],
+        "title": "UpdateAddressArgs",
+        "type": "object"
+       }
+      },
+      "type": "function"
+     },
+     {
+      "function": {
+       "description": "Refund an amount in cents on a delivered order.",
+       "name": "issue_refund",
+       "parameters": {
+        "additionalProperties": false,
+        "properties": {
+         "amount_cents": {
+          "description": "Refund amount in integer cents.",
+          "exclusiveMinimum": 0,
+          "title": "Amount Cents",
+          "type": "integer"
+         },
+         "order_id": {
+          "description": "Order ID, for example \"ORD-1001\".",
+          "title": "Order Id",
+          "type": "string"
+         }
+        },
+        "required": [
+         "order_id",
+         "amount_cents"
+        ],
+        "title": "IssueRefundArgs",
+        "type": "object"
+       }
+      },
+      "type": "function"
+     }
+    ]
+   },
+   "chunks": [
+    {
+     "t_ns": 60502700,
+     "raw": {
+      "id": "oracle-2",
+      "choices": [
+       {
+        "delta": {
+         "content": "",
+         "role": "assistant"
+        },
+        "finish_reason": null,
+        "index": 0
+       }
+      ],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": null
+     }
+    },
+    {
+     "t_ns": 60520700,
+     "raw": {
+      "id": "oracle-2",
+      "choices": [
+       {
+        "delta": {
+         "tool_calls": [
+          {
+           "index": 0,
+           "id": "call_1",
+           "function": {
+            "arguments": "",
+            "name": "list_orders"
+           },
+           "type": "function"
+          }
+         ]
+        },
+        "finish_reason": null,
+        "index": 0
+       }
+      ],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": null
+     }
+    },
+    {
+     "t_ns": 60538300,
+     "raw": {
+      "id": "oracle-2",
+      "choices": [
+       {
+        "delta": {
+         "tool_calls": [
+          {
+           "index": 0,
+           "function": {
+            "arguments": "{\"custom"
+           }
+          }
+         ]
+        },
+        "finish_reason": null,
+        "index": 0
+       }
+      ],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": null
+     }
+    },
+    {
+     "t_ns": 60572100,
+     "raw": {
+      "id": "oracle-2",
+      "choices": [
+       {
+        "delta": {
+         "tool_calls": [
+          {
+           "index": 0,
+           "function": {
+            "arguments": "er_id\": "
+           }
+          }
+         ]
+        },
+        "finish_reason": null,
+        "index": 0
+       }
+      ],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": null
+     }
+    },
+    {
+     "t_ns": 60580600,
+     "raw": {
+      "id": "oracle-2",
+      "choices": [
+       {
+        "delta": {
+         "tool_calls": [
+          {
+           "index": 0,
+           "function": {
+            "arguments": "\"C051\"}"
+           }
+          }
+         ]
+        },
+        "finish_reason": null,
+        "index": 0
+       }
+      ],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": null
+     }
+    },
+    {
+     "t_ns": 60587900,
+     "raw": {
+      "id": "oracle-2",
+      "choices": [
+       {
+        "delta": {},
+        "finish_reason": "tool_calls",
+        "index": 0
+       }
+      ],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": null
+     }
+    },
+    {
+     "t_ns": 60595000,
+     "raw": {
+      "id": "oracle-2",
+      "choices": [],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": {
+       "completion_tokens": 3,
+       "prompt_tokens": 983,
+       "total_tokens": 986
+      }
+     }
+    }
+   ]
+  },
+  {
+   "request": {
+    "messages": [
+     {
+      "content": "You are a customer support agent for ShopDesk, an online store. Use the tools to look up customers, orders, shipments and help-center articles, and to change shipping addresses or issue refunds. Never guess IDs, statuses, dates or amounts; look them up. Amounts are integer cents. Only change an address or issue a refund when the customer asks for it. When you have what you need, answer the customer and include the specific order IDs, statuses and dates.",
+      "role": "system"
+     },
+     {
+      "content": "Hi, this is quinn.haddad51@example.com. What's the status of all my open orders?",
+      "role": "user"
+     },
+     {
+      "content": null,
+      "role": "assistant",
+      "tool_calls": [
+       {
+        "function": {
+         "arguments": "{\"email\": \"quinn.haddad51@example.com\"}",
+         "name": "get_customer"
+        },
+        "id": "call_0",
+        "type": "function"
+       }
+      ]
+     },
+     {
+      "content": "{\"customer_id\": \"C051\", \"name\": \"Quinn Haddad\", \"email\": \"quinn.haddad51@example.com\", \"address\": \"1596 Lakeview Ter, Boise, ID 83702\"}",
+      "role": "tool",
+      "tool_call_id": "call_0"
+     },
+     {
+      "content": null,
+      "role": "assistant",
+      "tool_calls": [
+       {
+        "function": {
+         "arguments": "{\"customer_id\": \"C051\"}",
+         "name": "list_orders"
+        },
+        "id": "call_1",
+        "type": "function"
+       }
+      ]
+     },
+     {
+      "content": "{\"customer_id\": \"C051\", \"orders\": [{\"order_id\": \"ORD-1189\", \"created\": \"2026-10-20\", \"status\": \"shipped\", \"total_cents\": 14523, \"tracking_id\": \"TRK79337561\"}, {\"order_id\": \"ORD-1188\", \"created\": \"2026-10-19\", \"status\": \"shipped\", \"total_cents\": 22798, \"tracking_id\": \"TRK14207046\"}, {\"order_id\": \"ORD-1187\", \"created\": \"2026-10-18\", \"status\": \"shipped\", \"total_cents\": 13196, \"tracking_id\": \"TRK26469610\"}, {\"order_id\": \"ORD-1186\", \"created\": \"2026-10-17\", \"status\": \"shipped\", \"total_cents\": 3150, \"tracking_id\": \"TRK49245884\"}, {\"order_id\": \"ORD-1185\", \"created\": \"2026-10-06\", \"status\": \"delivered\", \"total_cents\": 7199, \"tracking_id\": \"TRK54034344\"}, {\"order_id\": \"ORD-1184\", \"created\": \"2026-09-19\", \"status\": \"delivered\", \"total_cents\": 8673, \"tracking_id\": \"TRK56779437\"}]}",
+      "role": "tool",
+      "tool_call_id": "call_1"
+     }
+    ],
+    "model": "specrt-oracle",
+    "seed": 42,
+    "stream": true,
+    "stream_options": {
+     "include_usage": true
+    },
+    "temperature": 0.0,
+    "tools": [
+     {
+      "function": {
+       "description": "Look up a customer by email address.",
+       "name": "get_customer",
+       "parameters": {
+        "additionalProperties": false,
+        "properties": {
+         "email": {
+          "description": "The customer's email address.",
+          "title": "Email",
+          "type": "string"
+         }
+        },
+        "required": [
+         "email"
+        ],
+        "title": "GetCustomerArgs",
+        "type": "object"
+       }
+      },
+      "type": "function"
+     },
+     {
+      "function": {
+       "description": "List a customer's orders, most recent first, with status and tracking ID.",
+       "name": "list_orders",
+       "parameters": {
+        "additionalProperties": false,
+        "properties": {
+         "customer_id": {
+          "description": "Customer ID, for example \"C001\".",
+          "title": "Customer Id",
+          "type": "string"
+         }
+        },
+        "required": [
+         "customer_id"
+        ],
+        "title": "ListOrdersArgs",
+        "type": "object"
+       }
+      },
+      "type": "function"
+     },
+     {
+      "function": {
+       "description": "Get one order's items, prices, status, shipping address and tracking ID.",
+       "name": "get_order",
+       "parameters": {
+        "additionalProperties": false,
+        "properties": {
+         "order_id": {
+          "description": "Order ID, for example \"ORD-1001\".",
+          "title": "Order Id",
+          "type": "string"
+         }
+        },
+        "required": [
+         "order_id"
+        ],
+        "title": "GetOrderArgs",
+        "type": "object"
+       }
+      },
+      "type": "function"
+     },
+     {
+      "function": {
+       "description": "Get a shipment's carrier, status, location and delivery date.",
+       "name": "get_shipment",
+       "parameters": {
+        "additionalProperties": false,
+        "properties": {
+         "tracking_id": {
+          "description": "Tracking ID from the order.",
+          "title": "Tracking Id",
+          "type": "string"
+         }
+        },
+        "required": [
+         "tracking_id"
+        ],
+        "title": "GetShipmentArgs",
+        "type": "object"
+       }
+      },
+      "type": "function"
+     },
+     {
+      "function": {
+       "description": "Search help-center articles about store policies.",
+       "name": "search_kb",
+       "parameters": {
+        "additionalProperties": false,
+        "properties": {
+         "query": {
+          "description": "Keywords to search help-center articles for.",
+          "title": "Query",
+          "type": "string"
+         }
+        },
+        "required": [
+         "query"
+        ],
+        "title": "SearchKbArgs",
+        "type": "object"
+       }
+      },
+      "type": "function"
+     },
+     {
+      "function": {
+       "description": "Change the shipping address of an order that has not shipped yet.",
+       "name": "update_address",
+       "parameters": {
+        "additionalProperties": false,
+        "properties": {
+         "address": {
+          "description": "The full new shipping address, on one line.",
+          "minLength": 1,
+          "title": "Address",
+          "type": "string"
+         },
+         "order_id": {
+          "description": "Order ID, for example \"ORD-1001\".",
+          "title": "Order Id",
+          "type": "string"
+         }
+        },
+        "required": [
+         "order_id",
+         "address"
+        ],
+        "title": "UpdateAddressArgs",
+        "type": "object"
+       }
+      },
+      "type": "function"
+     },
+     {
+      "function": {
+       "description": "Refund an amount in cents on a delivered order.",
+       "name": "issue_refund",
+       "parameters": {
+        "additionalProperties": false,
+        "properties": {
+         "amount_cents": {
+          "description": "Refund amount in integer cents.",
+          "exclusiveMinimum": 0,
+          "title": "Amount Cents",
+          "type": "integer"
+         },
+         "order_id": {
+          "description": "Order ID, for example \"ORD-1001\".",
+          "title": "Order Id",
+          "type": "string"
+         }
+        },
+        "required": [
+         "order_id",
+         "amount_cents"
+        ],
+        "title": "IssueRefundArgs",
+        "type": "object"
+       }
+      },
+      "type": "function"
+     }
+    ]
+   },
+   "chunks": [
+    {
+     "t_ns": 226369000,
+     "raw": {
+      "id": "oracle-3",
+      "choices": [
+       {
+        "delta": {
+         "content": "",
+         "role": "assistant"
+        },
+        "finish_reason": null,
+        "index": 0
+       }
+      ],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": null
+     }
+    },
+    {
+     "t_ns": 226385000,
+     "raw": {
+      "id": "oracle-3",
+      "choices": [
+       {
+        "delta": {
+         "tool_calls": [
+          {
+           "index": 0,
+           "id": "call_2",
+           "function": {
+            "arguments": "",
+            "name": "get_shipment"
+           },
+           "type": "function"
+          }
+         ]
+        },
+        "finish_reason": null,
+        "index": 0
+       }
+      ],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": null
+     }
+    },
+    {
+     "t_ns": 226402300,
+     "raw": {
+      "id": "oracle-3",
+      "choices": [
+       {
+        "delta": {
+         "tool_calls": [
+          {
+           "index": 0,
+           "function": {
+            "arguments": "{\"tracking"
+           }
+          }
+         ]
+        },
+        "finish_reason": null,
+        "index": 0
+       }
+      ],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": null
+     }
+    },
+    {
+     "t_ns": 226409800,
+     "raw": {
+      "id": "oracle-3",
+      "choices": [
+       {
+        "delta": {
+         "tool_calls": [
+          {
+           "index": 0,
+           "function": {
+            "arguments": "_id\": \"TRK"
+           }
+          }
+         ]
+        },
+        "finish_reason": null,
+        "index": 0
+       }
+      ],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": null
+     }
+    },
+    {
+     "t_ns": 226416800,
+     "raw": {
+      "id": "oracle-3",
+      "choices": [
+       {
+        "delta": {
+         "tool_calls": [
+          {
+           "index": 0,
+           "function": {
+            "arguments": "79337561\"}"
+           }
+          }
+         ]
+        },
+        "finish_reason": null,
+        "index": 0
+       }
+      ],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": null
+     }
+    },
+    {
+     "t_ns": 226424400,
+     "raw": {
+      "id": "oracle-3",
+      "choices": [
+       {
+        "delta": {
+         "tool_calls": [
+          {
+           "index": 1,
+           "id": "call_3",
+           "function": {
+            "arguments": "",
+            "name": "get_shipment"
+           },
+           "type": "function"
+          }
+         ]
+        },
+        "finish_reason": null,
+        "index": 0
+       }
+      ],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": null
+     }
+    },
+    {
+     "t_ns": 226432700,
+     "raw": {
+      "id": "oracle-3",
+      "choices": [
+       {
+        "delta": {
+         "tool_calls": [
+          {
+           "index": 1,
+           "function": {
+            "arguments": "{\"tracking"
+           }
+          }
+         ]
+        },
+        "finish_reason": null,
+        "index": 0
+       }
+      ],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": null
+     }
+    },
+    {
+     "t_ns": 226438700,
+     "raw": {
+      "id": "oracle-3",
+      "choices": [
+       {
+        "delta": {
+         "tool_calls": [
+          {
+           "index": 1,
+           "function": {
+            "arguments": "_id\": \"TRK"
+           }
+          }
+         ]
+        },
+        "finish_reason": null,
+        "index": 0
+       }
+      ],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": null
+     }
+    },
+    {
+     "t_ns": 226445200,
+     "raw": {
+      "id": "oracle-3",
+      "choices": [
+       {
+        "delta": {
+         "tool_calls": [
+          {
+           "index": 1,
+           "function": {
+            "arguments": "14207046\"}"
+           }
+          }
+         ]
+        },
+        "finish_reason": null,
+        "index": 0
+       }
+      ],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": null
+     }
+    },
+    {
+     "t_ns": 226451500,
+     "raw": {
+      "id": "oracle-3",
+      "choices": [
+       {
+        "delta": {
+         "tool_calls": [
+          {
+           "index": 2,
+           "id": "call_4",
+           "function": {
+            "arguments": "",
+            "name": "get_shipment"
+           },
+           "type": "function"
+          }
+         ]
+        },
+        "finish_reason": null,
+        "index": 0
+       }
+      ],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": null
+     }
+    },
+    {
+     "t_ns": 226461800,
+     "raw": {
+      "id": "oracle-3",
+      "choices": [
+       {
+        "delta": {
+         "tool_calls": [
+          {
+           "index": 2,
+           "function": {
+            "arguments": "{\"tracking"
+           }
+          }
+         ]
+        },
+        "finish_reason": null,
+        "index": 0
+       }
+      ],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": null
+     }
+    },
+    {
+     "t_ns": 226467800,
+     "raw": {
+      "id": "oracle-3",
+      "choices": [
+       {
+        "delta": {
+         "tool_calls": [
+          {
+           "index": 2,
+           "function": {
+            "arguments": "_id\": \"TRK"
+           }
+          }
+         ]
+        },
+        "finish_reason": null,
+        "index": 0
+       }
+      ],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": null
+     }
+    },
+    {
+     "t_ns": 226473400,
+     "raw": {
+      "id": "oracle-3",
+      "choices": [
+       {
+        "delta": {
+         "tool_calls": [
+          {
+           "index": 2,
+           "function": {
+            "arguments": "26469610\"}"
+           }
+          }
+         ]
+        },
+        "finish_reason": null,
+        "index": 0
+       }
+      ],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": null
+     }
+    },
+    {
+     "t_ns": 226482200,
+     "raw": {
+      "id": "oracle-3",
+      "choices": [
+       {
+        "delta": {
+         "tool_calls": [
+          {
+           "index": 3,
+           "id": "call_5",
+           "function": {
+            "arguments": "",
+            "name": "get_shipment"
+           },
+           "type": "function"
+          }
+         ]
+        },
+        "finish_reason": null,
+        "index": 0
+       }
+      ],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": null
+     }
+    },
+    {
+     "t_ns": 226490800,
+     "raw": {
+      "id": "oracle-3",
+      "choices": [
+       {
+        "delta": {
+         "tool_calls": [
+          {
+           "index": 3,
+           "function": {
+            "arguments": "{\"tracking"
+           }
+          }
+         ]
+        },
+        "finish_reason": null,
+        "index": 0
+       }
+      ],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": null
+     }
+    },
+    {
+     "t_ns": 226497200,
+     "raw": {
+      "id": "oracle-3",
+      "choices": [
+       {
+        "delta": {
+         "tool_calls": [
+          {
+           "index": 3,
+           "function": {
+            "arguments": "_id\": \"TRK"
+           }
+          }
+         ]
+        },
+        "finish_reason": null,
+        "index": 0
+       }
+      ],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": null
+     }
+    },
+    {
+     "t_ns": 226505700,
+     "raw": {
+      "id": "oracle-3",
+      "choices": [
+       {
+        "delta": {
+         "tool_calls": [
+          {
+           "index": 3,
+           "function": {
+            "arguments": "49245884\"}"
+           }
+          }
+         ]
+        },
+        "finish_reason": null,
+        "index": 0
+       }
+      ],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": null
+     }
+    },
+    {
+     "t_ns": 226511400,
+     "raw": {
+      "id": "oracle-3",
+      "choices": [
+       {
+        "delta": {},
+        "finish_reason": "tool_calls",
+        "index": 0
+       }
+      ],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": null
+     }
+    },
+    {
+     "t_ns": 226516600,
+     "raw": {
+      "id": "oracle-3",
+      "choices": [],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": {
+       "completion_tokens": 12,
+       "prompt_tokens": 1265,
+       "total_tokens": 1277
+      }
+     }
+    }
+   ]
+  },
+  {
+   "request": {
+    "messages": [
+     {
+      "content": "You are a customer support agent for ShopDesk, an online store. Use the tools to look up customers, orders, shipments and help-center articles, and to change shipping addresses or issue refunds. Never guess IDs, statuses, dates or amounts; look them up. Amounts are integer cents. Only change an address or issue a refund when the customer asks for it. When you have what you need, answer the customer and include the specific order IDs, statuses and dates.",
+      "role": "system"
+     },
+     {
+      "content": "Hi, this is quinn.haddad51@example.com. What's the status of all my open orders?",
+      "role": "user"
+     },
+     {
+      "content": null,
+      "role": "assistant",
+      "tool_calls": [
+       {
+        "function": {
+         "arguments": "{\"email\": \"quinn.haddad51@example.com\"}",
+         "name": "get_customer"
+        },
+        "id": "call_0",
+        "type": "function"
+       }
+      ]
+     },
+     {
+      "content": "{\"customer_id\": \"C051\", \"name\": \"Quinn Haddad\", \"email\": \"quinn.haddad51@example.com\", \"address\": \"1596 Lakeview Ter, Boise, ID 83702\"}",
+      "role": "tool",
+      "tool_call_id": "call_0"
+     },
+     {
+      "content": null,
+      "role": "assistant",
+      "tool_calls": [
+       {
+        "function": {
+         "arguments": "{\"customer_id\": \"C051\"}",
+         "name": "list_orders"
+        },
+        "id": "call_1",
+        "type": "function"
+       }
+      ]
+     },
+     {
+      "content": "{\"customer_id\": \"C051\", \"orders\": [{\"order_id\": \"ORD-1189\", \"created\": \"2026-10-20\", \"status\": \"shipped\", \"total_cents\": 14523, \"tracking_id\": \"TRK79337561\"}, {\"order_id\": \"ORD-1188\", \"created\": \"2026-10-19\", \"status\": \"shipped\", \"total_cents\": 22798, \"tracking_id\": \"TRK14207046\"}, {\"order_id\": \"ORD-1187\", \"created\": \"2026-10-18\", \"status\": \"shipped\", \"total_cents\": 13196, \"tracking_id\": \"TRK26469610\"}, {\"order_id\": \"ORD-1186\", \"created\": \"2026-10-17\", \"status\": \"shipped\", \"total_cents\": 3150, \"tracking_id\": \"TRK49245884\"}, {\"order_id\": \"ORD-1185\", \"created\": \"2026-10-06\", \"status\": \"delivered\", \"total_cents\": 7199, \"tracking_id\": \"TRK54034344\"}, {\"order_id\": \"ORD-1184\", \"created\": \"2026-09-19\", \"status\": \"delivered\", \"total_cents\": 8673, \"tracking_id\": \"TRK56779437\"}]}",
+      "role": "tool",
+      "tool_call_id": "call_1"
+     },
+     {
+      "content": null,
+      "role": "assistant",
+      "tool_calls": [
+       {
+        "function": {
+         "arguments": "{\"tracking_id\": \"TRK79337561\"}",
+         "name": "get_shipment"
+        },
+        "id": "call_2",
+        "type": "function"
+       },
+       {
+        "function": {
+         "arguments": "{\"tracking_id\": \"TRK14207046\"}",
+         "name": "get_shipment"
+        },
+        "id": "call_3",
+        "type": "function"
+       },
+       {
+        "function": {
+         "arguments": "{\"tracking_id\": \"TRK26469610\"}",
+         "name": "get_shipment"
+        },
+        "id": "call_4",
+        "type": "function"
+       },
+       {
+        "function": {
+         "arguments": "{\"tracking_id\": \"TRK49245884\"}",
+         "name": "get_shipment"
+        },
+        "id": "call_5",
+        "type": "function"
+       }
+      ]
+     },
+     {
+      "content": "{\"tracking_id\": \"TRK79337561\", \"order_id\": \"ORD-1189\", \"carrier\": \"FedEx\", \"status\": \"out for delivery\", \"last_location\": \"Portland\", \"estimated_delivery\": \"2026-11-05\", \"delivered_on\": null}",
+      "role": "tool",
+      "tool_call_id": "call_2"
+     },
+     {
+      "content": "{\"tracking_id\": \"TRK14207046\", \"order_id\": \"ORD-1188\", \"carrier\": \"UPS\", \"status\": \"in transit\", \"last_location\": \"Raleigh\", \"estimated_delivery\": \"2026-11-02\", \"delivered_on\": null}",
+      "role": "tool",
+      "tool_call_id": "call_3"
+     },
+     {
+      "content": "{\"tracking_id\": \"TRK26469610\", \"order_id\": \"ORD-1187\", \"carrier\": \"UPS\", \"status\": \"delayed\", \"last_location\": \"Boise\", \"estimated_delivery\": \"2026-11-03\", \"delivered_on\": null}",
+      "role": "tool",
+      "tool_call_id": "call_4"
+     },
+     {
+      "content": "{\"tracking_id\": \"TRK49245884\", \"order_id\": \"ORD-1186\", \"carrier\": \"UPS\", \"status\": \"in transit\", \"last_location\": \"Raleigh\", \"estimated_delivery\": \"2026-11-03\", \"delivered_on\": null}",
+      "role": "tool",
+      "tool_call_id": "call_5"
+     }
+    ],
+    "model": "specrt-oracle",
+    "seed": 42,
+    "stream": true,
+    "stream_options": {
+     "include_usage": true
+    },
+    "temperature": 0.0,
+    "tools": [
+     {
+      "function": {
+       "description": "Look up a customer by email address.",
+       "name": "get_customer",
+       "parameters": {
+        "additionalProperties": false,
+        "properties": {
+         "email": {
+          "description": "The customer's email address.",
+          "title": "Email",
+          "type": "string"
+         }
+        },
+        "required": [
+         "email"
+        ],
+        "title": "GetCustomerArgs",
+        "type": "object"
+       }
+      },
+      "type": "function"
+     },
+     {
+      "function": {
+       "description": "List a customer's orders, most recent first, with status and tracking ID.",
+       "name": "list_orders",
+       "parameters": {
+        "additionalProperties": false,
+        "properties": {
+         "customer_id": {
+          "description": "Customer ID, for example \"C001\".",
+          "title": "Customer Id",
+          "type": "string"
+         }
+        },
+        "required": [
+         "customer_id"
+        ],
+        "title": "ListOrdersArgs",
+        "type": "object"
+       }
+      },
+      "type": "function"
+     },
+     {
+      "function": {
+       "description": "Get one order's items, prices, status, shipping address and tracking ID.",
+       "name": "get_order",
+       "parameters": {
+        "additionalProperties": false,
+        "properties": {
+         "order_id": {
+          "description": "Order ID, for example \"ORD-1001\".",
+          "title": "Order Id",
+          "type": "string"
+         }
+        },
+        "required": [
+         "order_id"
+        ],
+        "title": "GetOrderArgs",
+        "type": "object"
+       }
+      },
+      "type": "function"
+     },
+     {
+      "function": {
+       "description": "Get a shipment's carrier, status, location and delivery date.",
+       "name": "get_shipment",
+       "parameters": {
+        "additionalProperties": false,
+        "properties": {
+         "tracking_id": {
+          "description": "Tracking ID from the order.",
+          "title": "Tracking Id",
+          "type": "string"
+         }
+        },
+        "required": [
+         "tracking_id"
+        ],
+        "title": "GetShipmentArgs",
+        "type": "object"
+       }
+      },
+      "type": "function"
+     },
+     {
+      "function": {
+       "description": "Search help-center articles about store policies.",
+       "name": "search_kb",
+       "parameters": {
+        "additionalProperties": false,
+        "properties": {
+         "query": {
+          "description": "Keywords to search help-center articles for.",
+          "title": "Query",
+          "type": "string"
+         }
+        },
+        "required": [
+         "query"
+        ],
+        "title": "SearchKbArgs",
+        "type": "object"
+       }
+      },
+      "type": "function"
+     },
+     {
+      "function": {
+       "description": "Change the shipping address of an order that has not shipped yet.",
+       "name": "update_address",
+       "parameters": {
+        "additionalProperties": false,
+        "properties": {
+         "address": {
+          "description": "The full new shipping address, on one line.",
+          "minLength": 1,
+          "title": "Address",
+          "type": "string"
+         },
+         "order_id": {
+          "description": "Order ID, for example \"ORD-1001\".",
+          "title": "Order Id",
+          "type": "string"
+         }
+        },
+        "required": [
+         "order_id",
+         "address"
+        ],
+        "title": "UpdateAddressArgs",
+        "type": "object"
+       }
+      },
+      "type": "function"
+     },
+     {
+      "function": {
+       "description": "Refund an amount in cents on a delivered order.",
+       "name": "issue_refund",
+       "parameters": {
+        "additionalProperties": false,
+        "properties": {
+         "amount_cents": {
+          "description": "Refund amount in integer cents.",
+          "exclusiveMinimum": 0,
+          "title": "Amount Cents",
+          "type": "integer"
+         },
+         "order_id": {
+          "description": "Order ID, for example \"ORD-1001\".",
+          "title": "Order Id",
+          "type": "string"
+         }
+        },
+        "required": [
+         "order_id",
+         "amount_cents"
+        ],
+        "title": "IssueRefundArgs",
+        "type": "object"
+       }
+      },
+      "type": "function"
+     }
+    ]
+   },
+   "chunks": [
+    {
+     "t_ns": 4694167600,
+     "raw": {
+      "id": "oracle-4",
+      "choices": [
+       {
+        "delta": {
+         "content": "",
+         "role": "assistant"
+        },
+        "finish_reason": null,
+        "index": 0
+       }
+      ],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": null
+     }
+    },
+    {
+     "t_ns": 4694177700,
+     "raw": {
+      "id": "oracle-4",
+      "choices": [
+       {
+        "delta": {
+         "content": "All done. ORD-1189; out f"
+        },
+        "finish_reason": null,
+        "index": 0
+       }
+      ],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": null
+     }
+    },
+    {
+     "t_ns": 4694182900,
+     "raw": {
+      "id": "oracle-4",
+      "choices": [
+       {
+        "delta": {
+         "content": "or delivery; ORD-1188; in"
+        },
+        "finish_reason": null,
+        "index": 0
+       }
+      ],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": null
+     }
+    },
+    {
+     "t_ns": 4694187200,
+     "raw": {
+      "id": "oracle-4",
+      "choices": [
+       {
+        "delta": {
+         "content": " transit; ORD-1187; delay"
+        },
+        "finish_reason": null,
+        "index": 0
+       }
+      ],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": null
+     }
+    },
+    {
+     "t_ns": 4694191400,
+     "raw": {
+      "id": "oracle-4",
+      "choices": [
+       {
+        "delta": {
+         "content": "ed; ORD-1186; in transit"
+        },
+        "finish_reason": null,
+        "index": 0
+       }
+      ],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": null
+     }
+    },
+    {
+     "t_ns": 4694195800,
+     "raw": {
+      "id": "oracle-4",
+      "choices": [
+       {
+        "delta": {},
+        "finish_reason": "stop",
+        "index": 0
+       }
+      ],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": null
+     }
+    },
+    {
+     "t_ns": 4694313000,
+     "raw": {
+      "id": "oracle-4",
+      "choices": [],
+      "created": 0,
+      "model": "specrt-oracle",
+      "object": "chat.completion.chunk",
+      "usage": {
+       "completion_tokens": 4,
+       "prompt_tokens": 1674,
+       "total_tokens": 1678
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "tools": [
+  {
+   "name": "get_customer",
+   "arguments": "{\"email\": \"quinn.haddad51@example.com\"}",
+   "outcome": "ok",
+   "content": {
+    "customer_id": "C051",
+    "name": "Quinn Haddad",
+    "email": "quinn.haddad51@example.com",
+    "address": "1596 Lakeview Ter, Boise, ID 83702"
+   }
+  },
+  {
+   "name": "list_orders",
+   "arguments": "{\"customer_id\": \"C051\"}",
+   "outcome": "ok",
+   "content": {
+    "customer_id": "C051",
+    "orders": [
+     {
+      "order_id": "ORD-1189",
+      "created": "2026-10-20",
+      "status": "shipped",
+      "total_cents": 14523,
+      "tracking_id": "TRK79337561"
+     },
+     {
+      "order_id": "ORD-1188",
+      "created": "2026-10-19",
+      "status": "shipped",
+      "total_cents": 22798,
+      "tracking_id": "TRK14207046"
+     },
+     {
+      "order_id": "ORD-1187",
+      "created": "2026-10-18",
+      "status": "shipped",
+      "total_cents": 13196,
+      "tracking_id": "TRK26469610"
+     },
+     {
+      "order_id": "ORD-1186",
+      "created": "2026-10-17",
+      "status": "shipped",
+      "total_cents": 3150,
+      "tracking_id": "TRK49245884"
+     },
+     {
+      "order_id": "ORD-1185",
+      "created": "2026-10-06",
+      "status": "delivered",
+      "total_cents": 7199,
+      "tracking_id": "TRK54034344"
+     },
+     {
+      "order_id": "ORD-1184",
+      "created": "2026-09-19",
+      "status": "delivered",
+      "total_cents": 8673,
+      "tracking_id": "TRK56779437"
+     }
+    ]
+   }
+  },
+  {
+   "name": "get_shipment",
+   "arguments": "{\"tracking_id\": \"TRK79337561\"}",
+   "outcome": "ok",
+   "content": {
+    "tracking_id": "TRK79337561",
+    "order_id": "ORD-1189",
+    "carrier": "FedEx",
+    "status": "out for delivery",
+    "last_location": "Portland",
+    "estimated_delivery": "2026-11-05",
+    "delivered_on": null
+   }
+  },
+  {
+   "name": "get_shipment",
+   "arguments": "{\"tracking_id\": \"TRK14207046\"}",
+   "outcome": "ok",
+   "content": {
+    "tracking_id": "TRK14207046",
+    "order_id": "ORD-1188",
+    "carrier": "UPS",
+    "status": "in transit",
+    "last_location": "Raleigh",
+    "estimated_delivery": "2026-11-02",
+    "delivered_on": null
+   }
+  },
+  {
+   "name": "get_shipment",
+   "arguments": "{\"tracking_id\": \"TRK26469610\"}",
+   "outcome": "ok",
+   "content": {
+    "tracking_id": "TRK26469610",
+    "order_id": "ORD-1187",
+    "carrier": "UPS",
+    "status": "delayed",
+    "last_location": "Boise",
+    "estimated_delivery": "2026-11-03",
+    "delivered_on": null
+   }
+  },
+  {
+   "name": "get_shipment",
+   "arguments": "{\"tracking_id\": \"TRK49245884\"}",
+   "outcome": "ok",
+   "content": {
+    "tracking_id": "TRK49245884",
+    "order_id": "ORD-1186",
+    "carrier": "UPS",
+    "status": "in transit",
+    "last_location": "Raleigh",
+    "estimated_delivery": "2026-11-03",
+    "delivered_on": null
+   }
+  }
+ ],
+ "expected": {
+  "final_text": "All done. ORD-1189; out for delivery; ORD-1188; in transit; ORD-1187; delayed; ORD-1186; in transit",
+  "span_shape": [
+   "0:agent.episode",
+   "1:agent.turn",
+   "2:agent.context_build",
+   "2:chat specrt-oracle",
+   "3:llm.ttft",
+   "3:llm.decode",
+   "2:execute_tool get_customer",
+   "2:agent.append",
+   "1:agent.turn",
+   "2:agent.context_build",
+   "2:chat specrt-oracle",
+   "3:llm.ttft",
+   "3:llm.decode",
+   "2:execute_tool list_orders",
+   "2:agent.append",
+   "1:agent.turn",
+   "2:agent.context_build",
+   "2:chat specrt-oracle",
+   "3:llm.ttft",
+   "3:llm.decode",
+   "2:execute_tool get_shipment",
+   "2:execute_tool get_shipment",
+   "2:execute_tool get_shipment",
+   "2:execute_tool get_shipment",
+   "2:agent.append",
+   "1:agent.turn",
+   "2:agent.context_build",
+   "2:chat specrt-oracle",
+   "3:llm.ttft",
+   "3:llm.decode",
+   "2:agent.append"
+  ]
+ }
+}

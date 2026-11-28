@@ -9,7 +9,9 @@ phases.md Compute plan — "Kaggle as the primary dev environment."
 
 from __future__ import annotations
 
-import hashlib
+import contextlib
+import importlib
+import importlib.util
 import json
 import os
 import signal
@@ -18,9 +20,9 @@ import sys
 import time
 import urllib.error
 import urllib.request
-from importlib.metadata import version
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
-from typing import Any
+from types import ModuleType
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -50,11 +52,14 @@ HEALTH_TIMEOUT = 300  # 5 minutes — model download can be slow
 # What to run, comma-separated, in order:
 #   probe  five-prompt streaming conformance probe (step 1.2)
 #   loop   ShopDesk tasks through the serial loop (step 1.5 smoke)
-#   bench  benchmark runner (step 1.8, not implemented yet)
-RUN_MODE = os.environ.get("SPECRT_RUN_MODE", "probe,loop")
+#   bench  benchmark runner (step 1.8) on SPECRT_BENCH_CONFIG, cassettes recorded
+RUN_MODE = os.environ.get("SPECRT_RUN_MODE", "probe,bench")
 # Loop smoke: tasks per template (6 templates) and injected-latency multiplier
 LOOP_PER_TEMPLATE = int(os.environ.get("SPECRT_LOOP_PER_TEMPLATE", "1"))
 LOOP_LATENCY_SCALE = float(os.environ.get("SPECRT_LOOP_LATENCY_SCALE", "1.0"))
+# Bench: runner config (repo-relative or absolute) and optional deadline in seconds
+BENCH_CONFIG = os.environ.get("SPECRT_BENCH_CONFIG", "bench/configs/p1_baseline_smoke.yaml")
+BENCH_DEADLINE_S = os.environ.get("SPECRT_BENCH_DEADLINE_S")
 
 # Output directory
 OUTPUT_DIR = Path(os.environ.get("SPECRT_OUTPUT_DIR", "/kaggle/working/results")) / str(
@@ -66,36 +71,29 @@ OUTPUT_DIR = Path(os.environ.get("SPECRT_OUTPUT_DIR", "/kaggle/working/results")
 # ──────────────────────────────────────────────────────────────────
 
 
-def tree_sha256(directory: Path) -> str | None:
-    """Content hash of a source tree. CRLF is normalized to LF, so a Windows working
-    copy, a zip upload and a git checkout of the same code hash the same."""
-    if not directory.is_dir():
-        return None
-    digest = hashlib.sha256()
-    files = (p for p in directory.rglob("*") if p.is_file() and "__pycache__" not in p.parts)
-    for path in sorted(files):
-        digest.update(path.relative_to(directory).as_posix().encode())
-        digest.update(b"\0")
-        digest.update(path.read_bytes().replace(b"\r\n", b"\n"))
-        digest.update(b"\0")
-    return digest.hexdigest()
+def _load_provenance() -> ModuleType:
+    """Load src/specrt/provenance.py by path. It is stdlib-only, and loading it this way
+    does not import the `specrt` package (whose __init__ needs pydantic-settings), so
+    the launcher still works before `specrt`'s dependencies are installed. The runner
+    imports the same file, so env.json `source` blocks agree."""
+    path = REPO_ROOT / "src" / "specrt" / "provenance.py"
+    spec = importlib.util.spec_from_file_location("_specrt_provenance", path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"cannot load {path}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
-def source_provenance(root: Path = REPO_ROOT) -> dict[str, Any]:
-    """Git SHA when the code is a git checkout, else SPECRT_GIT_SHA if set.
+_provenance = _load_provenance()
+# tree_sha256(directory) -> content hash of a source tree (CRLF-normalized, no __pycache__)
+tree_sha256 = _provenance.tree_sha256
 
-    src_sha256 is always recorded, because uploads to Kaggle often have no .git.
-    Compare it with `tree_sha256(Path("src"))` on the machine that uploaded the code.
-    """
-    info: dict[str, Any] = {"src_sha256": tree_sha256(root / "src")}
-    try:
-        git = ["git", "-c", "safe.directory=*", "-C", str(root)]
-        sha = subprocess.check_output([*git, "rev-parse", "HEAD"], text=True).strip()
-        dirty = subprocess.check_output([*git, "status", "--porcelain"], text=True).strip()
-        info.update(git_sha=sha, git_dirty=bool(dirty), git_source="git")
-    except (OSError, subprocess.CalledProcessError):
-        env_sha = os.environ.get("SPECRT_GIT_SHA")
-        info.update(git_sha=env_sha, git_dirty=None, git_source="env" if env_sha else None)
+
+def source_provenance(root: Path = REPO_ROOT) -> dict[str, object]:
+    """Git SHA when the code is a git checkout, else SPECRT_GIT_SHA (git's stderr is
+    silenced: "not a git repository" is the expected path on Kaggle), plus src_sha256."""
+    info: dict[str, object] = _provenance.source_provenance(root)
     return info
 
 
@@ -118,6 +116,8 @@ def start_vllm() -> subprocess.Popen[bytes]:
     revision = model_info(MODEL, revision=os.environ.get("SPECRT_MODEL_REVISION", "main")).sha
     if not revision:
         raise ValueError(f"Could not resolve checkpoint revision for {MODEL}")
+    global SERVED_REVISION
+    SERVED_REVISION = revision
     visible_device = os.environ.get("CUDA_VISIBLE_DEVICES", "0").split(",")[0]
     device_env = {**os.environ, "CUDA_VISIBLE_DEVICES": visible_device}
     cmd = [
@@ -297,17 +297,27 @@ def add_repo_to_path() -> None:
             sys.path.insert(0, str(path))
 
 
-def check_loop_imports() -> None:
-    """Fail before starting vLLM (and spending GPU time) if the loop cannot import."""
+def check_imports(modes: list[str]) -> None:
+    """Fail before starting vLLM (and spending GPU time) if a mode cannot import."""
     add_repo_to_path()
-    try:
-        import bench.loop_smoke  # noqa: F401
-    except ImportError as exc:
-        raise RuntimeError(
-            f"Cannot import the loop smoke ({exc}). Upload src/ and bench/ with the repo "
-            "layout intact, and install missing packages, for example: "
-            'pip install "pydantic-settings>=2.7,<3"'
-        ) from exc
+    modules = {"loop": "bench.loop_smoke", "bench": "bench.runner"}
+    for mode in modes:
+        if mode not in modules:
+            continue
+        try:
+            importlib.import_module(modules[mode])
+        except ImportError as exc:
+            raise RuntimeError(
+                f"Cannot import {modules[mode]} for mode {mode!r} ({exc}). Upload src/ and "
+                "bench/ with the repo layout intact, and install missing packages, for "
+                'example: pip install "pydantic-settings>=2.7,<3"'
+            ) from exc
+    if "bench" in modes and not bench_config_path().is_file():
+        raise RuntimeError(f"SPECRT_BENCH_CONFIG not found: {bench_config_path()}")
+
+
+def check_loop_imports() -> None:
+    check_imports(["loop"])
 
 
 def run_loop() -> None:
@@ -328,10 +338,63 @@ def run_loop() -> None:
     )
 
 
+SERVED_REVISION: str | None = None
+
+
+def bench_config_path() -> Path:
+    path = Path(BENCH_CONFIG)
+    return path if path.is_absolute() else REPO_ROOT / path
+
+
+def gpu_name() -> str | None:
+    try:
+        out = subprocess.check_output(
+            ["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"], text=True
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    names = out.strip().splitlines()
+    return names[0].strip() if names else None
+
+
+def bench_argv() -> list[str]:
+    """Runner arguments: results in <OUTPUT_DIR>/bench/ (the ADR 0006 run directory)."""
+    argv = ["--config", str(bench_config_path()), "--results-dir", str(OUTPUT_DIR)]
+    argv += ["--run-id", "bench"]
+    if BENCH_DEADLINE_S:
+        argv += ["--deadline-s", BENCH_DEADLINE_S]
+    return argv
+
+
+def bench_env() -> dict[str, str]:
+    """What the runner reads: the served model and parser, and cassette meta
+    (the server runs --dtype half, so dtype is float16)."""
+    env = {
+        "SPECRT_VLLM_BASE_URL": BASE_URL,
+        "SPECRT_MODEL": MODEL,
+        "SPECRT_TOOL_CALL_PARSER": PARSER,
+        "SPECRT_DTYPE": "float16",
+    }
+    if SERVED_REVISION:
+        env["SPECRT_MODEL_REVISION"] = SERVED_REVISION
+    gpu = gpu_name()
+    if gpu:
+        env["SPECRT_GPU_NAME"] = gpu
+    with contextlib.suppress(PackageNotFoundError):  # the runner also asks /version
+        env["SPECRT_VLLM_VERSION"] = version("vllm")
+    return env
+
+
 def run_bench() -> None:
-    """Run the benchmark runner (step 1.8 — implemented later)."""
-    print("Benchmark runner not yet implemented (step 1.8)")
-    print("For now, use run_probe() to test conformance.")
+    """Run the step 1.8 runner on SPECRT_BENCH_CONFIG against the launched server."""
+    add_repo_to_path()
+    from bench import runner
+
+    os.environ.update(bench_env())
+    code = runner.main(bench_argv())
+    print(f"Benchmark runner exited with code {code}; run directory: {OUTPUT_DIR / 'bench'}")
+    if code != runner.EXIT_OK:
+        raise RuntimeError(f"benchmark runner exited with code {code}")
 
 
 # ──────────────────────────────────────────────────────────────────
@@ -346,8 +409,7 @@ def main() -> None:
     unknown = sorted(set(modes) - {"probe", "loop", "bench"})
     if unknown:
         raise ValueError(f"Unknown run mode(s): {unknown}")
-    if "loop" in modes:
-        check_loop_imports()
+    check_imports(modes)
 
     try:
         # 1. Start vLLM in the background

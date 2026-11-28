@@ -1,1 +1,66 @@
-# Phase 1 main run: r >= 3 repeats per (task, arm). Filled in step 1.8.
+# Phase 1 main baseline run (phases.md step 1.8, "How to verify" check 8):
+# one arm (serial), all 60 ShopDesk tasks, r = 3 repeats, three latency profiles,
+# cassettes off. 1 x 3 x 3 x 60 = 540 episodes, plus warmups in every job.
+#
+#   deploy/h100/job_bench.sh            (sets --deadline-s from the job wall time)
+#   python -m bench.runner --config bench/configs/p1_baseline_main.yaml --run-id ID
+#
+# Resume by rerunning with the same --run-id. Environment overrides as in
+# p1_baseline_smoke.yaml.
+
+run:
+  name: p1_baseline_main
+  repeats: 3
+  warmup_episodes: 3
+  concurrency: 1
+  record_cassettes: false
+  initial_episode_estimate_s: 180
+  deadline_factor: 1.5
+  sigterm_grace_s: 20
+  max_consecutive_connection_failures: 3
+  connection_retry_backoff_s: 10
+
+server:
+  base_url: http://localhost:8000/v1
+  model: Qwen/Qwen3-4B-Instruct-2507
+  tool_call_parser: hermes
+  request_timeout_s: 600
+  reset_prefix_cache: true
+
+backend:
+  kind: openai
+
+workload:
+  name: shopdesk
+  data_seed: 0
+  tasks: all
+
+arms:
+  - name: serial
+    temperature: 0.0
+    seed: 42
+    max_turns: 15
+    realistic_volatile_header: false
+
+# Tool latency is the main independent variable (phases.md decision 6). Each profile
+# keeps every tool's built-in shape (src/specrt/tools/domains/shopdesk/tools.py) and
+# changes the global scale; injected draws are identical across arms (ADR 0005).
+latency_profiles:
+  - name: default
+    scale: 1.0
+  - name: fast
+    scale: 0.25
+  - name: slow
+    scale: 4.0
+  # Optional heavy-tail profile, using the phases.md example quantiles
+  # (median 1.19 s, p95 70 s). Very slow: enable only with the GPU budget for it.
+  # - name: heavy_tail
+  #   scale: 1.0
+  #   overrides:
+  #     "*": {kind: lognormal, p50_ms: 1190, p95_ms: 70000, cap_ms: 120000}
+
+cassette_meta:
+  revision: null
+  dtype: null
+  gpu: null
+  vllm_version: null
