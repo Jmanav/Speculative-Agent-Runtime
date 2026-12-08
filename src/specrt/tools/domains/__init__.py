@@ -1,1 +1,0 @@
-"""Synthetic tool domains."""
