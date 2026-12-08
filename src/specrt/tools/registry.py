@@ -1,4 +1,5 @@
-"""Tool specs, MCP-style annotations, the registry, and the latency-injecting executor.
+"""
+Tool specs, MCP-style annotations, the registry, and the latency-injecting executor.
 
 phases.md step 1.4.
 
@@ -35,8 +36,8 @@ SleepFn = Callable[[float], Awaitable[None]]
 
 @dataclass(frozen=True)
 class ToolAnnotations:
-    """MCP tool annotation hints. The defaults are MCP's, which assume the worst case.
-
+    """
+    MCP tool annotation hints. The defaults are MCP's, which assume the worst case.
     destructive and idempotent are only meaningful when read_only is False.
     """
 

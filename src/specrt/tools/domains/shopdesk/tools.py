@@ -193,6 +193,10 @@ def build_registry() -> ToolRegistry:
                  READ_ONLY, 350, 1800),
             spec(search_kb, SearchKbArgs,
                  "Search help-center articles about store policies.", READ_ONLY, 200, 900),
+            # OPEN QUESTION (revisit at the speculation phase): labelled destructive=False,
+            # but the old address is overwritten and neither saved nor returned, so the
+            # runtime cannot roll it back. Either relabel destructive=True, or make the
+            # tool reversible (return/record the previous address) to justify False.
             spec(update_address, UpdateAddressArgs,
                  "Change the shipping address of an order that has not shipped yet.",
                  WRITE_IDEMPOTENT, 250, 900),
