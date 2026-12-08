@@ -30,7 +30,6 @@ figures/
 
 # Local tooling (kept out of the repo)
 CLAUDE/
-CLAUDE.md
 .claude/
 
 # OS / editors
